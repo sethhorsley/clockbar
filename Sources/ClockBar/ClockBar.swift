@@ -1,14 +1,7 @@
 import SwiftUI
 
 let defaultFormat = "EEE d HH:mm"
-
-@Observable final class Ticker {
-    var now = Date()
-    init() {
-        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.now = Date() }
-        RunLoop.main.add(t, forMode: .common) // keep ticking while the panel is open
-    }
-}
+let defaultZones = "America/Los_Angeles,America/New_York,Europe/London,Asia/Tokyo"
 
 func format(_ date: Date, _ pattern: String, _ zone: TimeZone) -> String {
     let f = DateFormatter()
@@ -21,51 +14,120 @@ func city(_ id: String) -> String {
     id.split(separator: "/").last!.replacingOccurrences(of: "_", with: " ")
 }
 
-@main
-struct ClockBarApp: App {
-    @AppStorage("format") var pattern = defaultFormat
-    @AppStorage("zones") var zones = "America/Los_Angeles,America/New_York,Europe/London,Asia/Tokyo"
-    @State var ticker = Ticker()
-
-    var body: some Scene {
-        MenuBarExtra {
-            ClockMenu(pattern: pattern, zonesRaw: zones, now: ticker.now)
-        } label: {
-            Text(format(ticker.now, pattern, .current))
-        }
-        Settings {
-            SettingsView(pattern: $pattern, zonesRaw: $zones, now: ticker.now)
-        }
+// The time is drawn as an image with fixed-width digits so the item keeps one width
+// (11:11 vs 08:08), and so the changing text never becomes the item's name.
+func menuBarImage(_ text: String) -> NSImage {
+    let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+    let str = NSAttributedString(string: text, attributes: [.font: font])
+    let size = str.size()
+    let image = NSImage(size: NSSize(width: ceil(size.width), height: ceil(size.height)), flipped: false) { rect in
+        str.draw(in: rect)
+        return true
     }
+    image.isTemplate = true
+    return image
 }
 
-struct ClockMenu: View {
-    let pattern: String
-    let zonesRaw: String
-    let now: Date
-    @Environment(\.openSettings) var openSettings
+@main
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.run()
+    }
 
-    var body: some View {
-        ForEach(zonesRaw.split(separator: ",").map(String.init), id: \.self) { id in
-            let time = format(now, pattern, TimeZone(identifier: id) ?? .current)
-            Button("\(time)    \(city(id))") { // click copies the time
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(time, forType: .string)
-            }
+    var item: NSStatusItem!
+    var settingsWindow: NSWindow?
+    var shown = ""
+
+    var pattern: String { UserDefaults.standard.string(forKey: "format") ?? defaultFormat }
+    var zones: [String] { (UserDefaults.standard.string(forKey: "zones") ?? defaultZones).split(separator: ",").map(String.init) }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Thaw/Bartender know an item by a fixed autosave name and accessibility identifier,
+        // set before it is first shown: https://getthaw.app/docs/thaw/app-developers.md
+        // SwiftUI's MenuBarExtra can't set either, which is why this is AppKit.
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.isVisible = false
+        item.autosaveName = "local.clockbar.clock"
+        let button = item.button!
+        button.setAccessibilityIdentifier("local.clockbar.clock")
+        button.setAccessibilityLabel("ClockBar")
+        button.title = ""
+        button.imagePosition = .imageOnly
+        tick()
+        item.isVisible = true
+
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
+
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
         }
-        Divider()
-        Button("Settings…") {
-            NSApp.activate() // menu-bar apps open windows behind others otherwise
-            openSettings()
-        }.keyboardShortcut(",")
-        Button("Quit ClockBar") { NSApp.terminate(nil) }.keyboardShortcut("q")
+        RunLoop.main.add(timer, forMode: .common)
+
+        // Agent apps get no menu bar of their own, so text fields need these for ⌘X/C/V/A and ⌘W.
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let editItem = NSMenuItem()
+        editItem.submenu = edit
+        NSApp.mainMenu = NSMenu()
+        NSApp.mainMenu!.addItem(editItem)
+    }
+
+    func tick() {
+        let text = format(Date(), pattern, .current)
+        guard text != shown else { return }
+        shown = text
+        item.button?.image = menuBarImage(text)
+        item.button?.setAccessibilityValue(text)
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        for id in zones {
+            let time = format(Date(), pattern, TimeZone(identifier: id) ?? .current)
+            let row = NSMenuItem(title: "\(time)    \(city(id))", action: #selector(copyTime(_:)), keyEquivalent: "")
+            row.target = self
+            row.representedObject = time
+            menu.addItem(row)
+        }
+        menu.addItem(.separator())
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(settings)
+        menu.addItem(NSMenuItem(title: "Quit ClockBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc func copyTime(_ sender: NSMenuItem) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(sender.representedObject as! String, forType: .string)
+    }
+
+    @objc func openSettings() {
+        if settingsWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            window.title = "ClockBar Settings"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        NSApp.activate()
+        settingsWindow!.makeKeyAndOrderFront(nil)
+        settingsWindow!.orderFrontRegardless() // macOS may refuse the activation; show it anyway
     }
 }
 
 struct SettingsView: View {
-    @Binding var pattern: String
-    @Binding var zonesRaw: String
-    let now: Date
+    @AppStorage("format") var pattern = defaultFormat
+    @AppStorage("zones") var zonesRaw = defaultZones
     @State var query = ""
 
     var zones: [String] { zonesRaw.split(separator: ",").map(String.init) }
@@ -76,6 +138,14 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            form(now: context.date)
+        }
+        .frame(width: 420)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    func form(now: Date) -> some View {
         Form {
             Section {
                 TextField("Format", text: $pattern)
@@ -112,7 +182,5 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420)
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
