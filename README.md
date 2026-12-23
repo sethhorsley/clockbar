@@ -22,7 +22,7 @@ brew install --cask sethhorsley/tap/clockbar
 
 The cask lives in [sethhorsley/homebrew-tap](https://github.com/sethhorsley/homebrew-tap). If Homebrew refuses an untrusted tap, run `brew trust --tap sethhorsley/tap` first.
 
-Then open ClockBar from Applications. It needs macOS 14 or later on Apple Silicon.
+Then open ClockBar from Applications. It needs macOS 14 or later (Apple Silicon or Intel).
 
 ClockBar isn't notarized by Apple, so macOS blocks it the first time you open it. Open it once, then go to **System Settings › Privacy & Security** and click **Open Anyway**. You only need to do this once per install.
 
