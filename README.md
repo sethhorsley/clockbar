@@ -1,0 +1,51 @@
+# ClockBar
+
+A macOS menu bar clock. Set the date and time format yourself (`EEE d HH:mm`, `h:mm a`, …) and click it to see the time in other time zones.
+
+## Install
+
+With [Homebrew](https://brew.sh):
+
+```sh
+brew tap sethhorsley/clockbar https://github.com/sethhorsley/clockbar
+brew install --cask clockbar
+```
+
+Then open ClockBar from Applications. It needs macOS 14 or later on Apple Silicon.
+
+ClockBar isn't notarized by Apple, so macOS blocks it the first time you open it. Open it once, then go to **System Settings › Privacy & Security** and click **Open Anyway**. You only need to do this once per install.
+
+To update: `brew upgrade --cask clockbar`. To remove: `brew uninstall --cask clockbar` (add `--zap` to delete its settings too).
+
+## Use
+
+- **Click the clock** for the current time in each of your time zones. Clicking a time copies it.
+- **Settings… (⌘,)** sets the menu bar format and adds or removes time zones. Type a city or `UTC` to add one.
+- The format is a [Unicode date pattern](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), for example:
+
+  | Pattern | Shows |
+  | --- | --- |
+  | `EEE d HH:mm` | Wed 23 08:28 |
+  | `h:mm a` | 8:28 AM |
+  | `yyyy-MM-dd HH:mm:ss` | 2026-12-23 08:28:05 |
+
+## Hiding the system clock
+
+macOS doesn't let apps hide the built-in clock. Use a menu bar manager such as [Thaw](https://getthaw.app) or Bartender: put the system clock in its hidden section and leave ClockBar visible. ClockBar's menu bar item has a fixed name (`local.clockbar.clock`), so those apps keep it where you put it.
+
+## Build from source
+
+```sh
+./build.sh
+open ClockBar.app
+```
+
+Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn by `icon.swift`.
+
+## Release
+
+```sh
+./release.sh 0.2.0
+```
+
+Builds the app, uploads `ClockBar.zip` as a GitHub release and updates the version and checksum in `Casks/clockbar.rb`. Commit and push the cask afterwards.
