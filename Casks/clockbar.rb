@@ -1,6 +1,6 @@
 cask "clockbar" do
-  version "0.0.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "0.1.0"
+  sha256 "47fabc45c84e13de6e70e2fbc301a18bcc20c28753afed6c666295ba517fbf58"
 
   url "https://github.com/sethhorsley/clockbar/releases/download/v#{version}/ClockBar.zip"
   name "ClockBar"
