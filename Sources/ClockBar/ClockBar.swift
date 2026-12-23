@@ -10,6 +10,11 @@ func format(_ date: Date, _ pattern: String, _ zone: TimeZone) -> String {
     return f.string(from: date)
 }
 
+// The menu bar's zone: one picked in Settings ("barZone"), or the Mac's own when none is.
+func barZone(_ id: String) -> TimeZone {
+    TimeZone(identifier: id) ?? .current
+}
+
 func city(_ id: String) -> String {
     id.split(separator: "/").last!.replacingOccurrences(of: "_", with: " ")
 }
@@ -82,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func tick() {
-        let text = format(Date(), pattern, .current)
+        let text = format(Date(), pattern, barZone(UserDefaults.standard.string(forKey: "barZone") ?? ""))
         guard text != shown else { return }
         shown = text
         item.button?.image = menuBarImage(text)
@@ -128,6 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 struct SettingsView: View {
     @AppStorage("format") var pattern = defaultFormat
     @AppStorage("zones") var zonesRaw = defaultZones
+    @AppStorage("barZone") var barZoneID = ""
     @State var query = ""
 
     var zones: [String] { zonesRaw.split(separator: ",").map(String.init) }
@@ -149,7 +155,11 @@ struct SettingsView: View {
         Form {
             Section {
                 TextField("Format", text: $pattern)
-                LabeledContent("Preview", value: format(now, pattern, .current))
+                Picker("Time zone", selection: $barZoneID) {
+                    Text("This Mac (\(city(TimeZone.current.identifier)))").tag("")
+                    ForEach(zones, id: \.self) { Text(city($0)).tag($0) }
+                }
+                LabeledContent("Preview", value: format(now, pattern, barZone(barZoneID)))
             } header: {
                 Text("Menu bar")
             } footer: {
@@ -163,7 +173,10 @@ struct SettingsView: View {
                         Spacer()
                         Text(format(now, pattern, TimeZone(identifier: id) ?? .current))
                             .monospacedDigit().foregroundStyle(.secondary)
-                        Button { zonesRaw = zones.filter { $0 != id }.joined(separator: ",") } label: {
+                        Button {
+                            zonesRaw = zones.filter { $0 != id }.joined(separator: ",")
+                            if barZoneID == id { barZoneID = "" } // back to this Mac's zone
+                        } label: {
                             Image(systemName: "minus.circle.fill")
                         }
                         .buttonStyle(.borderless).foregroundStyle(.secondary)

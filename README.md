@@ -1,10 +1,10 @@
 # ClockBar
 
-A dumb, simple menu bar clock. It shows the date and time in the format you pick (`EEE d HH:mm` gives `Wed 23 14:00`), and when you click it, the time in your other time zones. That's all it does.
+A dumb, simple menu bar clock. It shows the date and time in the format you pick (`EEE d HH:mm` gives `Wed 23 14:00`) for the time zone you pick, and when you click it, the time in your other time zones. That's all it does.
 
 ## Why I made it
 
-My Mac's time zone is set to the US, and I leave it that way. ChatGPT and some other apps restrict features by region, and the system time zone is one of the ways they check, so I don't change my location. I still wanted to see the time in the places I care about.
+My Mac's time zone is set to the US, and I leave it that way. ChatGPT and some other apps restrict features by region, and the system time zone is one of the ways they check, so I don't change my location. I still wanted my menu bar to show my real local time, and the time in the other places I care about.
 
 I was looking for a status bar clock that was only a clock and let me switch time zones. I tried Itsycal, Stats, Calendr and Clocker. They're good apps, but each one either didn't do multiple time zones or did a lot more than show the time. So I made this.
 
@@ -32,6 +32,7 @@ To update: `brew upgrade --cask clockbar`. To remove: `brew uninstall --cask clo
 
 - **Click the clock** for the current time in each of your time zones. Clicking a time copies it.
 - **Settings… (⌘,)** sets the menu bar format and adds or removes time zones. Type a city or `UTC` to add one.
+- **Menu bar time zone:** in Settings, pick any of your time zones for the menu bar, so it can show a different time from your Mac's own time zone.
 - The format is a [Unicode date pattern](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), for example:
 
   | Pattern | Shows |
