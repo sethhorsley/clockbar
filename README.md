@@ -9,9 +9,10 @@ Download `ClockBar.dmg` from the [latest release](https://github.com/sethhorsley
 Or with [Homebrew](https://brew.sh):
 
 ```sh
-brew tap sethhorsley/clockbar https://github.com/sethhorsley/clockbar
-brew install --cask clockbar
+brew install --cask sethhorsley/tap/clockbar
 ```
+
+The cask lives in [sethhorsley/homebrew-tap](https://github.com/sethhorsley/homebrew-tap). If Homebrew refuses an untrusted tap, run `brew trust --tap sethhorsley/tap` first.
 
 Then open ClockBar from Applications. It needs macOS 14 or later on Apple Silicon.
 
@@ -50,4 +51,4 @@ Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn b
 ./release.sh 0.2.0
 ```
 
-Builds the app, uploads `ClockBar.zip` (for Homebrew) and `ClockBar.dmg` (made by `dmg.sh`) as a GitHub release, and updates the version and checksum in `Casks/clockbar.rb`. Commit and push the cask afterwards.
+Builds the app, uploads `ClockBar.zip` (for Homebrew) and `ClockBar.dmg` (made by `dmg.sh`) as a GitHub release, and pushes the new version and checksum to `Casks/clockbar.rb` in [sethhorsley/homebrew-tap](https://github.com/sethhorsley/homebrew-tap).
