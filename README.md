@@ -4,7 +4,9 @@ A macOS menu bar clock. Set the date and time format yourself (`EEE d HH:mm`, `h
 
 ## Install
 
-With [Homebrew](https://brew.sh):
+Download `ClockBar.dmg` from the [latest release](https://github.com/sethhorsley/clockbar/releases/latest), open it and drag ClockBar to Applications.
+
+Or with [Homebrew](https://brew.sh):
 
 ```sh
 brew tap sethhorsley/clockbar https://github.com/sethhorsley/clockbar
@@ -48,4 +50,4 @@ Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn b
 ./release.sh 0.2.0
 ```
 
-Builds the app, uploads `ClockBar.zip` as a GitHub release and updates the version and checksum in `Casks/clockbar.rb`. Commit and push the cask afterwards.
+Builds the app, uploads `ClockBar.zip` (for Homebrew) and `ClockBar.dmg` (made by `dmg.sh`) as a GitHub release, and updates the version and checksum in `Casks/clockbar.rb`. Commit and push the cask afterwards.
