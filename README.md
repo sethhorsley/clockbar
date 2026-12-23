@@ -1,6 +1,14 @@
 # ClockBar
 
-A macOS menu bar clock. Set the date and time format yourself (`EEE d HH:mm`, `h:mm a`, …) and click it to see the time in other time zones.
+A dumb, simple menu bar clock. It shows the date and time in the format you pick (`EEE d HH:mm` gives `Wed 23 14:00`), and when you click it, the time in your other time zones. That's all it does.
+
+## Why I made it
+
+My Mac's time zone is set to the US, and I leave it that way. ChatGPT and some other apps restrict features by region, and the system time zone is one of the ways they check, so I don't change my location. I still wanted to see the time in the places I care about.
+
+I was looking for a status bar clock that was only a clock and let me switch time zones. I tried Itsycal, Stats, Calendr and Clocker. They're good apps, but each one either didn't do multiple time zones or did a lot more than show the time. So I made this.
+
+Use it alongside [Thaw](https://getthaw.app) to hide the system clock and use ClockBar instead (see [Hiding the system clock](#hiding-the-system-clock)).
 
 ## Install
 
