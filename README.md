@@ -42,7 +42,7 @@ macOS doesn't let apps hide the built-in clock. Use a menu bar manager such as [
 open ClockBar.app
 ```
 
-Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn by `icon.swift`.
+Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn by `icon.swift`, the DMG window background by `dmg-background.swift`.
 
 ## Release
 
