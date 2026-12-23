@@ -34,7 +34,7 @@ To update: `brew upgrade --cask clockbar`. To remove: `brew uninstall --cask clo
 
 ## Hiding the system clock
 
-macOS doesn't let apps hide the built-in clock. Use a menu bar manager such as [Thaw](https://getthaw.app) or Bartender: put the system clock in its hidden section and leave ClockBar visible. ClockBar's menu bar item has a fixed name (`local.clockbar.clock`), so those apps keep it where you put it.
+macOS doesn't let apps hide the built-in clock. Use a menu bar manager such as [Thaw](https://getthaw.app) or Bartender: put the system clock in its hidden section and leave ClockBar visible. ClockBar's menu bar item has a fixed name (`com.mrseth.clockbar.clock`), so those apps keep it where you put it.
 
 ## Build from source
 
@@ -43,7 +43,7 @@ macOS doesn't let apps hide the built-in clock. Use a menu bar manager such as [
 open ClockBar.app
 ```
 
-Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn by `icon.swift`, the DMG window background by `dmg-background.swift`.
+Needs Xcode. The Xcode project is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen): run `xcodegen` after changing it. The icon is drawn into `Assets.xcassets` by `icon.swift`, the DMG window background by `dmg-background.swift`.
 
 ## Release
 
@@ -52,3 +52,11 @@ Needs the Swift toolchain (Xcode or the Command Line Tools). The icon is drawn b
 ```
 
 Builds the app, uploads `ClockBar.zip` (for Homebrew) and `ClockBar.dmg` (made by `dmg.sh`) as a GitHub release, and pushes the new version and checksum to `Casks/clockbar.rb` in [sethhorsley/homebrew-tap](https://github.com/sethhorsley/homebrew-tap).
+
+## App Store
+
+```sh
+./appstore.sh 0.2.0
+```
+
+Archives the app, signs it for the App Store with Xcode's automatic signing and uploads it to App Store Connect. `EXPORT_ONLY=1` signs it into `.build/export` without uploading. The listing text is in `store/listing.md` and the privacy policy in `PRIVACY.md`.

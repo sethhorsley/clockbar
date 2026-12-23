@@ -1,4 +1,4 @@
-// Draws the app icon. Run: swift icon.swift && iconutil -c icns AppIcon.iconset
+// Draws the app icon into the Xcode asset catalog. Run: swift icon.swift
 import AppKit
 
 func render(_ px: Int) -> Data {
@@ -42,9 +42,17 @@ func render(_ px: Int) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
-let dir = URL(fileURLWithPath: "AppIcon.iconset")
+let dir = URL(fileURLWithPath: "Assets.xcassets/AppIcon.appiconset")
 try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+var images: [[String: String]] = []
 for size in [16, 32, 128, 256, 512] {
-    try! render(size).write(to: dir.appendingPathComponent("icon_\(size)x\(size).png"))
-    try! render(size * 2).write(to: dir.appendingPathComponent("icon_\(size)x\(size)@2x.png"))
+    for scale in [1, 2] {
+        let name = "icon_\(size)x\(size)\(scale == 2 ? "@2x" : "").png"
+        try! render(size * scale).write(to: dir.appendingPathComponent(name))
+        images.append(["idiom": "mac", "size": "\(size)x\(size)", "scale": "\(scale)x", "filename": name])
+    }
 }
+let contents: [String: Any] = ["images": images, "info": ["author": "xcode", "version": 1]]
+try! JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys])
+    .write(to: dir.appendingPathComponent("Contents.json"))
+try! #"{"info":{"author":"xcode","version":1}}"#.write(toFile: "Assets.xcassets/Contents.json", atomically: true, encoding: .utf8)

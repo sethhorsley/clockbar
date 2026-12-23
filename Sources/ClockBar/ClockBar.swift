@@ -50,9 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // SwiftUI's MenuBarExtra can't set either, which is why this is AppKit.
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.isVisible = false
-        item.autosaveName = "local.clockbar.clock"
+        item.autosaveName = "com.mrseth.clockbar.clock"
         let button = item.button!
-        button.setAccessibilityIdentifier("local.clockbar.clock")
+        button.setAccessibilityIdentifier("com.mrseth.clockbar.clock")
         button.setAccessibilityLabel("ClockBar")
         button.title = ""
         button.imagePosition = .imageOnly
